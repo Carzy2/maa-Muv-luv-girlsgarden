@@ -54,26 +54,37 @@ def get_dotnet_platform_tag():
     return platform_tag
 
 
+def deps_root() -> Path:
+    """deps 下可能直接是 bin/ share/（CI 解压），也可能多套一层
+    MAA-win-x86_64-vX/（手动解压的习惯），两种都认。"""
+    base = working_dir / "deps"
+    if (base / "bin").exists():
+        return base
+    nested = [p for p in base.glob("*") if p.is_dir() and (p / "bin").exists()]
+    if nested:
+        return sorted(nested)[-1]
+    print('Please download the MaaFramework to "deps" first.')
+    print('请先下载 MaaFramework 到 "deps"。')
+    sys.exit(1)
+
+
 def install_deps():
-    if not (working_dir / "deps" / "bin").exists():
-        print('Please download the MaaFramework to "deps" first.')
-        print('请先下载 MaaFramework 到 "deps"。')
-        sys.exit(1)
+    deps = deps_root()
 
     if os_name == "android":
         shutil.copytree(
-            working_dir / "deps" / "bin",
+            deps / "bin",
             install_path,
             dirs_exist_ok=True,
         )
         shutil.copytree(
-            working_dir / "deps" / "share" / "MaaAgentBinary",
+            deps / "share" / "MaaAgentBinary",
             install_path / "MaaAgentBinary",
             dirs_exist_ok=True,
         )
     else:
         shutil.copytree(
-            working_dir / "deps" / "bin",
+            deps / "bin",
             install_path / "runtimes" / get_dotnet_platform_tag() / "native",
             ignore=shutil.ignore_patterns(
                 "*MaaDbgControlUnit*",
@@ -87,12 +98,12 @@ def install_deps():
             dirs_exist_ok=True,
         )
         shutil.copytree(
-            working_dir / "deps" / "share" / "MaaAgentBinary",
+            deps / "share" / "MaaAgentBinary",
             install_path / "libs" / "MaaAgentBinary",
             dirs_exist_ok=True,
         )
         shutil.copytree(
-            working_dir / "deps" / "bin" / "plugins",
+            deps / "bin" / "plugins",
             install_path / "plugins" / get_dotnet_platform_tag(),
             dirs_exist_ok=True,
         )

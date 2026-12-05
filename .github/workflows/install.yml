@@ -1,5 +1,10 @@
 name: install
 
+# 新建的仓库默认给 GITHUB_TOKEN 只读权限，softprops/action-gh-release 建 Release 会 403，
+# 表现就是"tag 推上去了但没有 Release"。这里显式要写权限。
+permissions:
+  contents: write
+
 env:
   # 版本控制：
   # - 设置 VERSION 为空字符串时，下载 latest 版本
