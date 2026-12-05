@@ -446,9 +446,14 @@ deps/tools/*
 !deps/tools/*.schema.json
 build
 install
+dist
 
 # Tools
 tools/ImageCropper/**/*.png
 
 config
 debug
+
+# OCR 模型由 assets/MaaCommonAssets 子模块 + tools/configure.py 生成，不进仓库
+assets/resource/model/
+assets/model/

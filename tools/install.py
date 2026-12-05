@@ -131,6 +131,10 @@ def install_chores():
         working_dir / "LICENSE",
         install_path,
     )
+    # interface.json 里的 icon 是相对它自己所在目录的，所以 ico 要摊到 install 根目录；
+    # 源码里 interface.json 在 assets/ 下，图标同名放 assets/ 即可
+    for ico in (working_dir / "assets").glob("*.ico"):
+        shutil.copy2(ico, install_path)
 
 
 def install_agent():

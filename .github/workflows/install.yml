@@ -4,8 +4,10 @@ env:
   # 版本控制：
   # - 设置 VERSION 为空字符串时，下载 latest 版本
   # - 设置 VERSION 为具体版本号时（如 v1.2.3），下载指定版本
-  MAAFW_VERSION: ""
-  MFAA_VERSION: ""
+  # 这里锁版本：C++ 侧 MaaFramework 和 Python 侧的 maafw==6.0.0b3 必须协议一致，
+  # 跟着 latest 走会拿到没测过的新版（当时 latest 已经是 beta.4）。升级时两边一起改。
+  MAAFW_VERSION: "v6.0.0-beta.3"
+  MFAA_VERSION: "v2.16.6"
 
 on:
   push:
@@ -69,17 +71,24 @@ jobs:
 
   install:
     needs: meta
-    runs-on: ubuntu-24.04
+    # 必须是 Windows：tools/set_exe_icon.py 要用 Win32 资源 API 换 exe 图标，
+    # Linux runner 上只能跳过（那样发出去的包图标和本地打的不一致）
+    runs-on: windows-2022
     strategy:
       matrix:
-        os: [win, macos, linux, android]
-        arch: [aarch64, x86_64]
+        # 只支持 PC 端（interface.json 里 controller 是 Win32），别的平台打出来也用不了
+        os: [win]
+        arch: [x86_64]
       fail-fast: false
 
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Download MaaFramework
         uses: robinraju/release-downloader@v1
@@ -96,7 +105,7 @@ jobs:
         id: download_mfa
         uses: robinraju/release-downloader@v1
         with:
-          repository: SweetSmellFox/MFAAvalonia
+          repository: MaaXYZ/MFAAvalonia
           fileName: "MFAAvalonia-*-${{ (matrix.os == 'win' && 'win') || (matrix.os == 'macos' && 'osx') || (matrix.os == 'linux' && 'linux') }}-${{ (matrix.arch == 'x86_64' && 'x64') || (matrix.arch == 'aarch64' && 'arm64') }}*"
           latest: ${{ env.MFAA_VERSION == '' }}
           tag: ${{ env.MFAA_VERSION }}
@@ -124,7 +133,8 @@ jobs:
             if [ -d "MFA" ]; then
               echo "Copying MFA files to install directory..."
               mkdir -p install
-              rsync -av --ignore-existing MFA/ install/
+              # Windows runner 没有 rsync，用 cp -n 达到同样的"只补缺失、不覆盖"效果
+              cp -rn MFA/. install/
               echo "MFA files copied successfully."
             else
               echo "MFA directory not found, skipping copy."
@@ -138,9 +148,14 @@ jobs:
           python ./install.py ${{ needs.meta.outputs.tag }} ${{ matrix.os }} ${{ matrix.arch }}
           cd ..
 
+      # 附便携 Python + 换 exe 图标 + 改 child_exec，逻辑都在 tools/pack_release.py
+      - name: Bundle embed Python & icon
+        shell: bash
+        run: python tools/pack_release.py --no-zip
+
       - uses: actions/upload-artifact@v4
         with:
-          name: MaaXXX-${{ matrix.os }}-${{ matrix.arch }}
+          name: MaaMLG-${{ matrix.os }}-${{ matrix.arch }}
           path: "install"
 
   changelog:

@@ -1,0 +1,267 @@
+{
+    "迷宫挂机": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ensure_window",
+        "custom_action_param": {
+            "window_regex": "MUV-LUV GIRLS GARDEN",
+            "size": [1280, 720]
+        },
+        "next": ["挂机检查"]
+    },
+
+    "挂机检查": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "rate_limit": 500,
+        "timeout": 1200000,
+        "next": [
+            "调装页",
+            "结算点确认",
+            "通用确认弹窗",
+            "人物选择页",
+            "商店页",
+            "迷宫主界面",
+            "关卡准备",
+            "战斗跳过",
+            "胜利下一步",
+            "遗物选择",
+            "路线选择",
+            "路线确认",
+            "回正"
+        ],
+        "on_error": ["挂机检查"]
+    },
+
+    "迷宫主界面": {
+        "recognition": "TemplateMatch",
+        "template": "start_maze.png",
+        "roi": [900, 520, 380, 140],
+        "threshold": 0.75,
+        "method": 5,
+        "pre_delay": 200,
+        "post_delay": 200,
+        "action": "Custom",
+        "custom_action": "start_run",
+        "next": ["挂机检查"]
+    },
+
+    "关卡准备": {
+        "recognition": "TemplateMatch",
+        "template": "explore.png",
+        "roi": [1000, 600, 280, 120],
+        "threshold": 0.75,
+        "method": 5,
+        "action": "Click",
+        "target": true,
+        "post_delay": 800,
+        "next": ["挂机检查"]
+    },
+
+    "战斗跳过": {
+        "recognition": "TemplateMatch",
+        "template": "skip.png",
+        "roi": [1080, 20, 200, 100],
+        "threshold": 0.75,
+        "method": 5,
+        "action": "Click",
+        "target": true,
+        "rate_limit": 1500,
+        "post_delay": 300,
+        "next": ["挂机检查"]
+    },
+
+    "胜利下一步": {
+        "recognition": "OCR",
+        "expected": ["下一步"],
+        "roi": [1000, 600, 280, 120],
+        "threshold": 0.5,
+        "action": "Click",
+        "target": true,
+        "post_delay": 800,
+        "next": ["挂机检查"]
+    },
+
+    "遗物选择": {
+        "recognition": "Custom",
+        "custom_recognition": "relic_pick",
+        "custom_recognition_param": {
+            "ocr_node": "选项OCR",
+            "picks": [
+                {"text": "龙宫"},
+                {"text": "龙宫"},
+                {"text": "龙宫"},
+                {"text": "龙宫"},
+                {"text": "龙宫"}
+            ],
+            "card_centers": [[290, 350], [640, 350], [992, 350]]
+        },
+        "action": "Click",
+        "target": true,
+        "post_delay": 800,
+        "next": ["挂机检查"]
+    },
+
+    "路线选择": {
+        "recognition": "Custom",
+        "custom_recognition": "route_pick",
+        "custom_recognition_param": {
+            "ocr_node": "路线OCR",
+            "progress_node": "进度OCR",
+            "priority": ["RISKY BATTLE", "BATTLE"],
+            "boss_ahead": 1,
+            "selected_text": "SELECT"
+        },
+        "action": "Click",
+        "target": true,
+        "post_delay": 800,
+        "next": ["挂机检查"]
+    },
+
+    "路线确认": {
+        "recognition": "OCR",
+        "expected": ["路线选择"],
+        "roi": [900, 550, 380, 170],
+        "threshold": 0.5,
+        "action": "Click",
+        "target": true,
+        "post_delay": 800,
+        "next": ["挂机检查"]
+    },
+
+    "调装页": {
+        "recognition": "OCR",
+        "expected": ["类型装备"],
+        "roi": [10, 270, 135, 70],
+        "threshold": 0.5,
+        "pre_delay": 200,
+        "post_delay": 200,
+        "action": "Custom",
+        "custom_action": "equip_tune",
+        "custom_action_param": {
+            "mult_click": [1192, 132],
+            "mult_max_roi": [1145, 108, 95, 48],
+            "currency_roi": [1120, 40, 150, 40],
+            "done": [1156, 665],
+            "tune_page_roi": [10, 270, 135, 70],
+            "confirm_ok_roi": [600, 490, 340, 120],
+            "confirm_cancel_roi": [400, 490, 300, 120],
+            "sub_tabs": [
+                {"name": "物理型", "pos": [245, 123]},
+                {"name": "EN型", "pos": [399, 123]},
+                {"name": "敏捷型", "pos": [552, 123]}
+            ],
+            "pages": [
+                {"name": "类型装备", "tab": [81, 316], "priority": [1, 2, 3, 4]},
+                {"name": "圣遗物", "tab": [82, 486], "priority": [1, 2, 3, 4, 5]},
+                {"name": "采掘", "tab": [82, 402], "priority": [1, 2, 3], "sub_tabs": []}
+            ],
+            "slots": {
+                "1": {"button": [490, 205, 190, 88], "cost_roi": [540, 230, 105, 55]},
+                "2": {"button": [1025, 205, 200, 88], "cost_roi": [1080, 230, 105, 55]},
+                "3": {"button": [490, 318, 190, 88], "cost_roi": [540, 362, 105, 55]},
+                "4": {"button": [1025, 318, 200, 88], "cost_roi": [1080, 362, 105, 55]},
+                "5": {"button": [490, 431, 190, 88], "cost_roi": [540, 494, 105, 55]}
+            }
+        },
+        "next": ["挂机检查"]
+    },
+
+    "结算点确认": {
+        "recognition": "OCR",
+        "expected": ["确认", "确定", "领取"],
+        "roi": [400, 400, 480, 280],
+        "threshold": 0.5,
+        "action": "Click",
+        "target": true,
+        "post_delay": 600,
+        "next": ["挂机检查"]
+    },
+
+    "通用确认弹窗": {
+        "recognition": "OCR",
+        "expected": ["确认", "确定", "知道了", "领取", "关闭"],
+        "roi": [400, 450, 480, 200],
+        "threshold": 0.5,
+        "action": "Click",
+        "target": true,
+        "post_delay": 2000,
+        "next": ["挂机检查"]
+    },
+
+    "人物选择页": {
+        "recognition": "OCR",
+        "expected": ["外援", "编入"],
+        "roi": [560, 160, 500, 60],
+        "threshold": 0.5,
+        "action": "Click",
+        "target": [1148, 668],
+        "post_delay": 1200,
+        "next": ["挂机检查"]
+    },
+
+    "商店页": {
+        "recognition": "OCR",
+        "expected": ["购买"],
+        "roi": [330, 190, 900, 460],
+        "threshold": 0.5,
+        "action": "Click",
+        "target": [1148, 668],
+        "post_delay": 1200,
+        "next": ["挂机检查"]
+    },
+
+    "回正": {
+        "recognition": "OCR",
+        "expected": ["关卡"],
+        "roi": [0, 650, 1280, 70],
+        "threshold": 0.5,
+        "pre_delay": 200,
+        "post_delay": 200,
+        "action": "Custom",
+        "custom_action": "recover",
+        "custom_action_param": {
+            "ocr_node": "回正OCR",
+            "steps": [
+                {"text": "关卡", "roi": [0, 650, 1280, 70], "wait": 2.5},
+                {"text": "迷宫探索", "roi": [900, 100, 380, 320], "wait": 1.5},
+                {"text": "普通区域", "roi": [250, 450, 420, 220], "wait": 1.5}
+            ]
+        },
+        "next": ["挂机检查"]
+    },
+
+    "选项OCR": {
+        "recognition": "OCR",
+        "roi": [115, 140, 1050, 45],
+        "threshold": 0.5,
+        "order_by": "Horizontal"
+    },
+
+    "路线OCR": {
+        "recognition": "OCR",
+        "roi": [335, 60, 230, 540],
+        "threshold": 0.5
+    },
+
+    "进度OCR": {
+        "recognition": "OCR",
+        "roi": [10, 25, 240, 50],
+        "threshold": 0.5
+    },
+
+    "回正OCR": {
+        "recognition": "OCR",
+        "threshold": 0.5
+    },
+
+    "数字OCR": {
+        "recognition": "OCR",
+        "threshold": 0.5
+    },
+
+    "文字OCR": {
+        "recognition": "OCR",
+        "threshold": 0.5
+    }
+}

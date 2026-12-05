@@ -6,6 +6,12 @@ from maa.toolkit import Toolkit
 import my_action
 import my_reco
 
+# 庭院迷宫业务节点 (注册名要和 assets/resource/pipeline/maze.json 里的 custom_* 对上)
+import window
+import maze_reco
+import maze_action
+import equip
+
 
 def main():
     Toolkit.init_option("./")
