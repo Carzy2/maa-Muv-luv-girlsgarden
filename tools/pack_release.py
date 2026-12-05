@@ -33,6 +33,20 @@ INSTALL = BASE / "install"
 DIST = BASE / "dist"
 CACHE = DIST / "cache"
 
+
+def _fix_console_encoding() -> None:
+    """CI 的 Windows runner 控制台是 cp1252，直接 print 中文会抛 UnicodeEncodeError。
+    只在当前编码存不下中文时才切 UTF-8，别影响本地正常控制台。"""
+    enc = sys.stdout.encoding or "ascii"
+    try:
+        "个尺寸".encode(enc)
+    except (UnicodeEncodeError, LookupError):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+
+_fix_console_encoding()
+
 PY_VERSION = "3.13.13"  # 和开发机一致；对应 embed zip 在 python.org 上还在
 MAAFW = "maafw==6.0.0b3"
 

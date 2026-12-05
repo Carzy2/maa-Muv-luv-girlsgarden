@@ -20,6 +20,19 @@ BASE = Path(__file__).parent.parent.resolve()
 ICO = BASE / "assets" / "logo.ico"
 
 
+def _fix_console_encoding() -> None:
+    """CI 的 Windows runner 控制台是 cp1252，print 中文会抛 UnicodeEncodeError。"""
+    enc = sys.stdout.encoding or "ascii"
+    try:
+        "个尺寸".encode(enc)
+    except (UnicodeEncodeError, LookupError):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+
+_fix_console_encoding()
+
+
 def find_exe() -> Path:
     """改名前后都能用：打图标时叫 MFAAvalonia.exe，发布包里叫 MaaMLG.exe。"""
     for name in ("MFAAvalonia.exe", "MaaMLG.exe"):

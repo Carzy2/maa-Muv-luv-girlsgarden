@@ -6,6 +6,9 @@ permissions:
   contents: write
 
 env:
+  # Windows runner 的控制台是 cp1252，脚本里有中文输出，统一走 UTF-8
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
   # 版本控制：
   # - 设置 VERSION 为空字符串时，下载 latest 版本
   # - 设置 VERSION 为具体版本号时（如 v1.2.3），下载指定版本
@@ -163,35 +166,9 @@ jobs:
           name: MaaMLG-${{ matrix.os }}-${{ matrix.arch }}
           path: "install"
 
-  changelog:
-    name: Generate changelog
-    needs: meta
-    runs-on: ubuntu-24.04
-    outputs:
-      release_body: ${{ steps.git-cliff.outputs.content }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Generate a changelog
-        uses: orhun/git-cliff-action@v4
-        id: git-cliff
-        with:
-          config: .github/cliff.toml
-          # 正式版：使用 tag-pattern 只匹配正式版标签，包含所有从上一个正式版以来的提交
-          # 预发布版：正常生成，只包含从上一个标签以来的提交
-          args: >-
-            -vv --latest --strip header
-            ${{ needs.meta.outputs.is_prerelease == 'false' && '--tag-pattern "^v[0-9]+\\.[0-9]+\\.[0-9]+$"' || '' }}
-        env:
-          OUTPUT: CHANGES.md
-          GITHUB_REPO: ${{ github.repository }}
-
   release:
     if: ${{ needs.meta.outputs.is_release == 'true' }}
-    needs: [meta, install, changelog]
+    needs: [meta, install]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
@@ -208,7 +185,9 @@ jobs:
         with:
           files: assets/*
           tag_name: ${{ needs.meta.outputs.tag }}
-          body: ${{ needs.changelog.outputs.release_body }}
+          # 用 GitHub 自带的 release notes（按 commit/PR 自动生成），
+          # 不再依赖 git-cliff：那套模板在只有 2 个提交的新仓库上会 panic（exit 101）
+          generate_release_notes: true
           draft: false
           prerelease: ${{ needs.meta.outputs.is_prerelease == 'true' }}
 
