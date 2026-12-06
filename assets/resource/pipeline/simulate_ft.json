@@ -1,0 +1,142 @@
+{
+    "模拟战斗挂机": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ensure_window",
+        "custom_action_param": {
+            "window_regex": "MUV-LUV GIRLS GARDEN",
+            "size": [1280, 720]
+        },
+        "next": [
+            "模拟战斗执行"
+        ]
+    },
+
+    "模拟战斗执行": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "simulate_battle",
+        "custom_action_param": {
+            "categories": [
+                {"name": "全属性", "flag": "模拟类别-全属性", "pos": [640, 255], "unlimited": true},
+                {"name": "AGGRESSIVE", "flag": "模拟类别-AGGRESSIVE", "pos": [330, 422]},
+                {"name": "SMART", "flag": "模拟类别-SMART", "pos": [950, 422]},
+                {"name": "SHY", "flag": "模拟类别-SHY", "pos": [330, 545]},
+                {"name": "CUTE", "flag": "模拟类别-CUTE", "pos": [950, 545]}
+            ],
+            "home": {
+                "level_tab": [762, 685],
+                "simulate_card": [877, 417]
+            },
+            "roi": {
+                "stage_list": [1030, 635, 240, 85],
+                "count": [1050, 615, 230, 45],
+                "formation": [1095, 582, 170, 45],
+                "dialog_title": [400, 245, 300, 55],
+                "out": [1040, 640, 230, 80],
+                "result": [0, 620, 400, 100],
+                "popup": [340, 240, 600, 400],
+                "next": [980, 580, 300, 140],
+                "level_page": [760, 215, 500, 90],
+                "formation_page": [60, 10, 240, 60],
+                "flash_sale": [480, 150, 320, 60],
+                "bottom_nav": [1030, 640, 250, 80],
+                "skip_text": [0, 0, 1280, 720]
+            },
+            "texts": {
+                "stage_list": "出击准备",
+                "count": "还剩0次",
+                "formation": "键编队",
+                "out": "出击",
+                "result": "返回主页",
+                "next": "下一步",
+                "flash_sale": "限时抢购",
+                "dialog_title": "编队的类型"
+            },
+            "flash_close": [1247, 42],
+            "formation": {
+                "one_key": "模拟编队开关",
+                "types": [
+                    {"name": "火力", "flag": "模拟编队-火力", "icon": [500, 357]},
+                    {"name": "防御", "flag": "模拟编队-防御", "icon": [645, 357]},
+                    {"name": "平衡", "flag": "模拟编队-平衡", "icon": [790, 357]}
+                ]
+            },
+            "back": [48, 45],
+            "battle_timeout": 240,
+            "max_battles": 12,
+            "unlimited_max_battles": 99
+        }
+    },
+
+    "模拟类别-全属性": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+    "模拟类别-AGGRESSIVE": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+    "模拟类别-SMART": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+    "模拟类别-SHY": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+    "模拟类别-CUTE": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+
+    "模拟编队开关": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+    "模拟编队-火力": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+    "模拟编队-防御": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+    "模拟编队-平衡": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+
+    "模拟战斗类别页": {
+        "recognition": "TemplateMatch",
+        "template": "sim_category.png",
+        "roi": [20, 140, 1000, 140],
+        "method": 5,
+        "threshold": 0.8
+    },
+
+    "模拟战斗跳过": {
+        "recognition": "TemplateMatch",
+        "template": "skip.png",
+        "roi": [1000, 0, 280, 130],
+        "method": 5,
+        "threshold": 0.75
+    },
+
+    "模拟战斗失败": {
+        "recognition": "TemplateMatch",
+        "template": "defeat.png",
+        "roi": [100, 0, 1080, 210],
+        "method": 5,
+        "threshold": 0.8
+    }
+}

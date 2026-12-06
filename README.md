@@ -46,6 +46,10 @@
 
 - 🗺️ 自动刷庭院迷宫
   - 🧭 按优先级自动选路线（高风险战斗 / 普通战斗）
+- ✈ 模拟战斗
+  - 可自由选择属性类型
+
+
 ## 📥 下载与使用
 
 1. 到 [Releases](https://github.com/Carzy2/maa-Muv-luv-girlsgarden/releases) 下载最新的 `MaaMLG-win-x86_64-v*.zip`，**解压到一个英文路径**（比如 `D:\MaaMLG`）
