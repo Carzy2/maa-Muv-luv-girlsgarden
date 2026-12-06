@@ -144,3 +144,30 @@ class RoutePick(CustomRecognition):
             return CustomRecognition.AnalyzeResult(box=tuple(hit.box), detail=hit.text)
 
         return _miss(f"没找到优先路线 {priority}, 识别到: {[r.text for _, r in cands]}")
+
+@AgentServer.custom_recognition("quit_ready")
+class QuitReady(CustomRecognition):
+    @safe_reco
+    def analyze(self, context, argv: CustomRecognition.AnalyzeArg):
+        if context.tasker.stopping:
+            return _miss("任务已停止")
+ 
+        param = parse_param(argv.custom_recognition_param)
+        text = param.get("text", "中断探索")
+        minimum = param.get("min_progress", 2)
+ 
+        prog = ocr_texts(context, argv.image, param.get("progress_node", "进度OCR"))
+        frac = re.search(r"(\d+)\s*/\s*(\d+)", " ".join(r.text or "" for r in prog))
+        if not frac:
+            return _miss(f"读不到进度: {[r.text for r in prog]}")
+        cur, total = int(frac.group(1)), int(frac.group(2))
+ 
+        if cur < minimum:
+            return _miss(f"进度{cur}/{total}, 还没打够 {minimum} 层")
+ 
+        hits = ocr_texts(context, argv.image, param.get("ocr_node", "文字OCR"), expected=[text])
+        if not hits:
+            return _miss("进度够了, 但没看到中断探索")
+ 
+        log(f"进度{cur}/{total}, 点中断探索")
+        return CustomRecognition.AnalyzeResult(box=tuple(hits[0].box), detail=f"{cur}/{total}")

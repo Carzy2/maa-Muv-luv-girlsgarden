@@ -14,7 +14,7 @@
     "welcome": "首次使用！请先在游戏里打开庭院迷宫入口界面，再选择控制器并绑定游戏窗口。",
     // 填写项目地址和版本号可实现自动更新
     "github": "https://github.com/Carzy2/maa-Muv-luv-girlsgarden",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "controller": [
         {
             "name": "PC端",
@@ -56,10 +56,24 @@
             "option": [
                 "遗物关键字",
                 "路线优先级",
-                "调装范围"
+                "调装范围",
+                "只打一层"
             ],
             "doc":[
                 "使用时优先调整到迷宫页面.尽量选择可以随便打过的层数"
+            ]
+        },
+        {
+            "name": "模拟战斗挂机",
+            "entry": "模拟战斗挂机",
+            "option": [
+                "模拟战斗类别",
+                "一键编队",
+                "编队类型"
+            ],
+            "doc": [
+                "停在主界面或关卡页都可以",
+                "可多选类别"
             ]
         }
     ],
@@ -126,7 +140,7 @@
         "调装范围": {
             "type": "select",
             "label": "调装范围",
-            "default_case": "三页全刷",
+            "default_case": "三页全部强化",
             // 每一档只是换 equip.py 里注册好的动作名 (只改 custom_action 这个顶层字段是安全的),
             // 坐标仍然只在 maze.json 的 调装页 里维护一份。
             "cases": [
@@ -157,6 +171,80 @@
                     "pipeline_override": {
                         "调装页": {"custom_action": "equip_tune_mine"}
                     }
+                }
+            ]
+        },
+        "只打一层": {
+                    "type": "switch",
+                    "label": "打完 1 层就中断探索",
+                    "default_case":"No",
+                    "cases": [
+                {
+                    "name": "No", "pipeline_override": {}},
+                {
+                    "name": "Yes", "pipeline_override": {"打完一层退出": {"enabled": true}}}
+            ]
+        },
+        "模拟战斗类别": {
+            "type": "checkbox",
+            "label": "要刷的模拟战斗类别",
+            "description": "可多选, 顺序固定为 全属性 -> AGGRESSIVE -> SMART -> SHY -> CUTE",
+            "default_case": ["全属性"],
+            "cases": [
+                {
+                    "name": "全属性",
+                    "pipeline_override": {"模拟类别-全属性": {"enabled": true}}
+                },
+                {
+                    "name": "AGGRESSIVE",
+                    "pipeline_override": {"模拟类别-AGGRESSIVE": {"enabled": true}}
+                },
+                {
+                    "name": "SMART",
+                    "pipeline_override": {"模拟类别-SMART": {"enabled": true}}
+                },
+                {
+                    "name": "SHY",
+                    "pipeline_override": {"模拟类别-SHY": {"enabled": true}}
+                },
+                {
+                    "name": "CUTE",
+                    "pipeline_override": {"模拟类别-CUTE": {"enabled": true}}
+                }
+            ]
+        },
+        "一键编队": {
+            "type": "switch",
+            "label": "编队时自动一键编队",
+            "description": "勾选后在编队页点击一键编队; 不勾选直接用当前队伍出击",
+            "default_case": "No",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {"模拟编队开关": {"enabled": true}}
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {}
+                }
+            ]
+        },
+        "编队类型": {
+            "type": "select",
+            "label": "一键编队类型",
+            "default_case": "平衡",
+            "cases": [
+                {
+                    "name": "平衡",
+                    "pipeline_override": {"模拟编队-平衡": {"enabled": true}}
+                },
+                {
+                    "name": "火力",
+                    "pipeline_override": {"模拟编队-火力": {"enabled": true}}
+                },
+                {
+                    "name": "防御",
+                    "pipeline_override": {"模拟编队-防御": {"enabled": true}}
                 }
             ]
         }

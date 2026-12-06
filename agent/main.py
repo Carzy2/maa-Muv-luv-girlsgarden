@@ -11,6 +11,7 @@ import window
 import maze_reco
 import maze_action
 import equip
+import sim_battle
 
 
 def main():
