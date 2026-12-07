@@ -20,6 +20,7 @@
         "rate_limit": 500,
         "timeout": 1200000,
         "next": [
+            "全局补丁",
             "抢购弹窗",
             "调装页",
             "结算点确认",
@@ -37,6 +38,19 @@
             "回正"
         ],
         "on_error": [
+            "挂机检查"
+        ]
+    },
+    "全局补丁": {
+        "recognition": "Or",
+        "any_of": [
+            "网络连接错误",
+            "游戏开始界面"
+        ],
+        "action": "Custom",
+        "custom_action": "global_patch",
+        "post_delay": 500,
+        "next": [
             "挂机检查"
         ]
     },
@@ -441,6 +455,12 @@
         "next": [
             "挂机检查"
         ]
+    },
+    "调装-选中每日": {
+        "recognition": "TemplateMatch",
+        "template": "daily_selected.png",
+        "roi": [20, 180, 150, 110],
+        "threshold": 0.8
     },
     "结算点确认": {
         "recognition": "OCR",

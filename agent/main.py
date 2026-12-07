@@ -12,6 +12,7 @@ import maze_reco
 import maze_action
 import equip
 import sim_battle
+import global_patch
 
 
 def main():

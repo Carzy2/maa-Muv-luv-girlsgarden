@@ -40,8 +40,20 @@ class SimulateBattle(CustomAction):
         for cat in cats:
             if context.tasker.stopping:
                 return True
-            outcome = self._run_category(context, param, cat)
-            log(f"=== {cat['name']} 结束: {outcome} ===")
+            retries = 0
+            while True:
+                outcome = self._run_category(context, param, cat)
+                log(f"=== {cat['name']} 结束: {outcome} ===")
+                if outcome != "home":
+                    break
+                retries += 1
+                if retries > 3:
+                    log("连续多次被弹回主界面, 跳过这个类别")
+                    break
+                log("被网络错误弹回主界面, 重新进入模拟战斗")
+                if not self._to_categories(context, param):
+                    log("无法回到类别页, 终止任务")
+                    return True
             if outcome in ("timeout", "stopped"):
                 log("战斗流程异常, 终止任务")
                 context.tasker.post_stop()
@@ -84,6 +96,8 @@ class SimulateBattle(CustomAction):
             log(f"  {cat['name']} 不限次数, 一直打到失败")
         click_at(context, *cat["pos"])
         if not self._wait_stage_list(context, param, 8):
+            if self._at_home(context, param):
+                return "home"
             log("点类别后没看到关卡列表, 放弃这个类别")
             return "no_stage_list"
 
@@ -102,17 +116,19 @@ class SimulateBattle(CustomAction):
                 log("今日次数已用完")
                 return "exhausted"
             if not _find_box(context, image, param["roi"]["stage_list"], [param["texts"]["stage_list"]]):
+                if self._at_home(context, param):
+                    return "home"
                 log("没看到关卡列表, 放弃这个类别")
                 return "no_stage_list"
 
             if not self._click_text(context, param, param["texts"]["stage_list"], param["roi"]["stage_list"], 8):
-                return "no_stage_list"
+                return "home" if self._at_home(context, param) else "no_stage_list"
             time.sleep(2.2)
 
             self._prepare_formation(context, param)
 
             if not self._click_text(context, param, param["texts"]["out"], param["roi"]["out"], 8):
-                return "no_out_button"
+                return "home" if self._at_home(context, param) else "no_out_button"
             time.sleep(2.0)
 
             outcome = self._wait_battle(context, param)
@@ -170,6 +186,10 @@ class SimulateBattle(CustomAction):
     def _on_formation(self, context, image, param) -> bool:
         return bool(_find_box(context, image, param["roi"]["formation_page"], ["关卡准备"]))
 
+    def _at_home(self, context, param) -> bool:
+        image = capture(context)
+        return bool(_find_box(context, image, param["roi"]["bottom_nav"], ["商店", "招募"]))
+
     def _wait_battle(self, context, param) -> str:
         deadline = time.time() + float(param.get("battle_timeout", 240))
         while time.time() < deadline:
@@ -199,6 +219,10 @@ class SimulateBattle(CustomAction):
             ):
                 log("战斗胜利")
                 return "victory"
+
+            if _find_box(context, image, param["roi"]["bottom_nav"], ["商店", "招募"]):
+                log("战斗中回到了主界面")
+                return "home"
 
             box = _find_box(context, image, param["roi"]["next"], [param["texts"]["next"]])
             if box:
