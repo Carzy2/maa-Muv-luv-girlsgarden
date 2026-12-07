@@ -55,8 +55,17 @@ def parse_param(raw) -> dict:
 
 
 def capture(context: Context):
-    """取一张当前画面 (已按 display_short_side 缩放, 坐标即 pipeline roi 坐标系)。"""
-    return context.tasker.controller.post_screencap().wait().get()
+    """取一张当前画面 (已按 display_short_side 缩放, 坐标即 pipeline roi 坐标系)。
+
+    截图后先过全局补丁 (网络错误 / 开始界面), 处理过就重拍一张再返回。
+    延迟导入 global_patch: 它反过来要 import common, 顶层导入会成环。
+    """
+    image = context.tasker.controller.post_screencap().wait().get()
+    from global_patch import handle
+
+    if handle(context, image):
+        image = context.tasker.controller.post_screencap().wait().get()
+    return image
 
 
 def click_box(context: Context, box) -> None:

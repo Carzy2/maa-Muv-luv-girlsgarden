@@ -11,8 +11,9 @@
     "description": "Muv-Luv Girls Garden 庭院迷宫挂机",
     "contact": "",
     "license": "MIT",
-    "welcome": "首次使用！请先在游戏里打开庭院迷宫入口界面，再选择控制器并绑定游戏窗口。",
-    // 填写项目地址和版本号可实现自动更新
+    "welcome": ["resource/announcement/notice.md",
+                "resource/announcement/2026-12-7.md"
+    ],// 填写项目地址和版本号可实现自动更新
     "github": "https://github.com/Carzy2/maa-Muv-luv-girlsgarden",
     "version": "0.2.0",
     "controller": [

@@ -19,6 +19,8 @@ from common import capture, click_at, click_box, log, ocr_texts, parse_param, re
 
 last_equiptune = 0.0  # 上次执行调装的时间戳, 防止页面切换慢导致重复触发
 
+DAILY_NODE = "调装-选中每日"
+
 
 @AgentServer.custom_action("equip_tune")
 class EquipTune(CustomAction):
@@ -42,9 +44,10 @@ class EquipTune(CustomAction):
                 break
             if self.only and page["name"] not in self.only:
                 continue
-            click_at(context, *page["tab"])
+            if not self._enter_page(context, page):
+                log(f"调装: {page['name']} 页签点了 3 次都还停在每日页, 跳过本页 (防止误买)")
+                continue
             log(f"调装: 进入 {page['name']}")
-            time.sleep(1.0)
 
             subs = page.get("sub_tabs", shared_subs) or [{"name": page["name"], "pos": None}]
             for sub in subs:
@@ -59,6 +62,31 @@ class EquipTune(CustomAction):
                 self._upgrade_until_broke(context, p, tag, page.get("priority", [1, 2, 3, 4]))
 
         return self._leave(context, p)
+
+    def _enter_page(self, context, page) -> bool:
+        """点页签并确认「每日」已经不是选中态。
+
+        卡顿时这一下点击可能没生效, 页面还停在每日页; 后面的强化点击落到每日页上
+        就变成买商店道具了 (用户反馈有人买错), 所以切完必须验证, 最多重点三次。
+        """
+        for attempt in range(3):
+            if context.tasker.stopping:
+                return False
+            click_at(context, *page["tab"])
+            deadline = time.time() + 2.5
+            while time.time() < deadline:
+                time.sleep(0.5)
+                image = capture(context)
+                if not self._on_daily(context, image):
+                    return True
+            if attempt < 2:
+                log(f"调装: 还停在每日页, 重新点 {page['name']} 页签 (第{attempt + 2}次)")
+        return False
+
+    @staticmethod
+    def _on_daily(context, image) -> bool:
+        detail = context.run_recognition(DAILY_NODE, image)
+        return bool(detail and detail.hit)
 
     def _leave(self, context, p: dict) -> bool:
         """点一次完成然后只等结果; 页面切走要 1~2 秒, 以前点完不到 1 秒就补第二下, 那一下
@@ -106,6 +134,9 @@ class EquipTune(CustomAction):
             if context.tasker.stopping:
                 return
             image = capture(context)
+            if self._on_daily(context, image):
+                log(f"调装[{tab_name}]: 当前在每日页, 停止本页强化 (避免误买)")
+                return
             currency = read_number(context, image, p["currency_roi"])
             if currency is None:
                 log(f"调装[{tab_name}]: 货币读不到, 换页签")
