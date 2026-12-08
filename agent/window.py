@@ -23,12 +23,12 @@ user32 = ctypes.windll.user32
 EnumWindowsProc = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
 
 
-def list_windows() -> list[tuple[int, str]]:
+def list_windows(include_hidden: bool = False) -> list[tuple[int, str]]:
     out: list[tuple[int, str]] = []
 
     @EnumWindowsProc
     def cb(hwnd, _lparam):
-        if not user32.IsWindowVisible(hwnd):
+        if not include_hidden and not user32.IsWindowVisible(hwnd):
             return True
         length = user32.GetWindowTextLengthW(hwnd)
         if not length:
@@ -44,9 +44,11 @@ def list_windows() -> list[tuple[int, str]]:
 
 def _find_window(window_regex: str):
     pattern = re.compile(window_regex, re.IGNORECASE)
-    for hwnd, title in list_windows():
-        if pattern.search(title):
-            return hwnd, title
+    # 先找可见窗口; 客户端把窗口 SW_HIDE 掉时再退而求其次找隐藏窗口
+    for include_hidden in (False, True):
+        for hwnd, title in list_windows(include_hidden):
+            if pattern.search(title):
+                return hwnd, title
     return None, None
 
 
@@ -56,9 +58,52 @@ def _force_size(hwnd: int, w: int, h: int) -> bool:
     except Exception:
         pass
 
+    if not user32.IsWindowVisible(hwnd):
+        log("窗口处于隐藏状态, 重新显示")
+        user32.ShowWindow(hwnd, 5)  # SW_SHOW
+        time.sleep(0.5)
+
     if user32.IsZoomed(hwnd) or user32.IsIconic(hwnd):
         user32.ShowWindow(hwnd, 9)  # SW_RESTORE
-        time.sleep(0.8)
+        # 恢复是异步的, 最小化时 GetWindowRect 会返回 -32000; 没等它真的恢复就拿这个坐标
+        # 去 MoveWindow, 窗口会被搬到屏幕外 "消失" (2026-12-07 实际踩到)
+        for _ in range(10):
+            time.sleep(0.3)
+            if not user32.IsIconic(hwnd):
+                break
+        if user32.IsIconic(hwnd):
+            log("窗口恢复超时, 仍然继续调整尺寸")
+
+    def _unhide() -> bool:
+        """清掉客户端的"隐藏态": alpha=0 (全透明) 和 WS_EX_TRANSPARENT (点击穿透)。
+
+        刚最小化就启动任务时客户端可能晚一步才设置, 所以外层会多确认一次。
+        """
+        changed = False
+        alpha = wintypes.BYTE(0)
+        flags = wintypes.DWORD(0)
+        color = wintypes.COLORREF(0)
+        if (
+            user32.GetLayeredWindowAttributes(hwnd, ctypes.byref(color), ctypes.byref(alpha), ctypes.byref(flags))
+            and (flags.value & 2)
+            and alpha.value == 0
+        ):
+            user32.SetLayeredWindowAttributes(hwnd, 0, 255, 2)  # LWA_ALPHA
+            log("窗口被设为全透明 (alpha=0), 已恢复为不透明")
+            changed = True
+
+        ex_style = user32.GetWindowLongW(hwnd, -20)
+        if ex_style & 0x20:  # WS_EX_TRANSPARENT
+            user32.SetWindowLongW(hwnd, -20, ex_style & ~0x20)
+            user32.SetWindowPos(hwnd, 0, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0020 | 0x0040)
+            log("窗口带有点击穿透 (WS_EX_TRANSPARENT), 已清除")
+            changed = True
+        return changed
+
+    for _ in range(2):
+        if not _unhide():
+            break
+        time.sleep(0.5)
 
     def borders():
         cr, wr = wintypes.RECT(), wintypes.RECT()
@@ -69,8 +114,15 @@ def _force_size(hwnd: int, w: int, h: int) -> bool:
                 wr.left, wr.top)
 
     cw, ch, dx, dy, left, top = borders()
+    # MonitorFromWindow(..., 0) 返回 NULL = 窗口完全不在任何屏幕上
+    if not user32.MonitorFromWindow(hwnd, 0) or left <= -30000 or top <= -30000:
+        log(f"窗口不在可见屏幕内 ({left}, {top}), 移到 (100, 100) 防止消失")
+        left, top = 100, 100
     user32.MoveWindow(hwnd, left, top, w + dx, h + dy, True)
     time.sleep(1.5)
+    if user32.IsIconic(hwnd):
+        user32.ShowWindow(hwnd, 9)
+        time.sleep(0.8)
 
     # 游戏画面没跟着吸附到 16:9 时, 按当前宽二次修正高
     cw, ch, dx, dy, left, top = borders()

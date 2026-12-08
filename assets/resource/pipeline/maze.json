@@ -182,21 +182,11 @@
         "custom_recognition_param": {
             "ocr_node": "选项OCR",
             "picks": [
-                {
-                    "text": "龙宫"
-                },
-                {
-                    "text": "龙宫"
-                },
-                {
-                    "text": "龙宫"
-                },
-                {
-                    "text": "龙宫"
-                },
-                {
-                    "text": "龙宫"
-                }
+                { "texts": ["龙宫"] },
+                { "texts": ["龙宫"] },
+                { "texts": ["龙宫"] },
+                { "texts": ["龙宫"] },
+                { "texts": ["龙宫"] }
             ],
             "card_centers": [
                 [

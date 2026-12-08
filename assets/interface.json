@@ -12,7 +12,7 @@
     "contact": "",
     "license": "MIT",
     "welcome": ["resource/announcement/notice.md",
-                "resource/announcement/2026-12-7.md"
+                "resource/announcement/v0.2.1.md"
     ],// 填写项目地址和版本号可实现自动更新
     "github": "https://github.com/Carzy2/maa-Muv-luv-girlsgarden",
     "version": "0.2.0",
@@ -25,7 +25,7 @@
             "display_short_side": 720,
             "win32": {
                 "class_regex": ".*",
-                "window_regex": "MUV-LUV GIRLS GARDEN",
+                "window_regex": "MUV-LUV GIRLS GARDEN|ガールズガーデン",
                 // 截图黑屏换 BitBlt / DXGI_DesktopDup；点了没反应换 PostMessage / ScreenSpace
                 // 文档: https://maafw.xyz/docs/2.4-ControlMethods
                 "screencap": "FramePool",
@@ -82,11 +82,12 @@
         "遗物关键字": {
             "type": "input",
             "label": "遗物关键字",
+            "description": "多个关键字用逗号分隔，靠前的优先。例：龙宫,齿轮,攻击",
             "inputs": [
                 {
                     "name": "relic_keyword",
-                    "label": "每轮都优先选包含该文字的遗物",
-                    "default": "龙宫",
+                    "label": "每轮都优先选包含这些关键字的遗物",
+                    "default": "欧米伽矿物,龙宫",
                     "pipeline_type": "string"
                 }
             ],
@@ -96,7 +97,7 @@
                         "ocr_node": "选项OCR",
                         "card_centers": [[290, 350], [640, 350], [992, 350]],
                         "picks": [
-                            {"text": "{relic_keyword}"}
+                            {"texts": ["{relic_keyword}"]}
                         ]
                     }
                 }
