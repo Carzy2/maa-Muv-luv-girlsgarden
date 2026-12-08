@@ -12,7 +12,7 @@
     "contact": "",
     "license": "MIT",
     "welcome": ["resource/announcement/notice.md",
-                "resource/announcement/2026-12-7.md"
+                "resource/announcement/v0.2.1.md"
     ],// 填写项目地址和版本号可实现自动更新
     "github": "https://github.com/Carzy2/maa-Muv-luv-girlsgarden",
     "version": "0.2.0",
