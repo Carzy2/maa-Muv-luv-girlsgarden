@@ -38,7 +38,10 @@ def _col_of(x_center: float, centers: list) -> int:
 
 @AgentServer.custom_recognition("relic_pick")
 class RelicPick(CustomRecognition):
-    """遗物三选一: 按 picks 里第 pick_count 条策略选卡, 点卡片中心而非左上角标题。"""
+    """遗物三选一: 按 picks 里第 pick_count 条策略选卡, 点卡片中心而非左上角标题。
+
+    每条策略的 texts 按优先级排列: 先拿第一个关键词扫三张卡, 都没有才试第二个。
+    """
 
     @safe_reco
     def analyze(self, context, argv: CustomRecognition.AnalyzeArg):
@@ -57,8 +60,20 @@ class RelicPick(CustomRecognition):
             r for r in ocr_texts(context, argv.image, param.get("ocr_node", "选项OCR"))
             if len((r.text or "").strip()) >= 2 and re.search(r"[一-鿿]", r.text)
         ]
-        key = rule.get("text")
-        match = next((r for r in results if key and key in (r.text or "")), None)
+        raw_keys = rule.get("texts") or ([rule["text"]] if rule.get("text") else [])
+        key_list = [
+            k.strip()
+            for item in raw_keys
+            for k in re.split(r"[,，、;；]+", item)
+            if k.strip()
+        ]
+        match = None
+        hit_key = None
+        for key in key_list:
+            match = next((r for r in results if key in (r.text or "")), None)
+            if match is not None:
+                hit_key = key
+                break
         cols = sorted({_col_of(r.box[0] + r.box[2] / 2, centers) for r in results})
 
         # 真正的三选一是三列各有一个名字; 只读齐两列多半是切页动画中, 再等一帧。
@@ -78,13 +93,11 @@ class RelicPick(CustomRecognition):
             col = rule["index"] if 0 <= rule["index"] < len(centers) else 0
         elif match is not None:
             col = _col_of(match.box[0] + match.box[2] / 2, centers)
-            hit_text = match.text
-        elif key:  # 没识别到目标关键字 -> 点已认到的最左边那张
-            col = cols[0] if cols else 0
-            hit_text = f"(未找到{key}, 识别到 {[r.text for r in results]}, 点卡{col + 1})"
-
-        if col is None:
-            return _miss(f"策略 {rule!r} 里既没有 text 也没有 index")
+            hit_text = f"{match.text} (命中{hit_key})"
+        elif key_list or cols:  # 没命中关键词(或没配关键词) -> 点已认到的最左边那张
+            col = cols[0]
+            label = key_list or "关键词"
+            hit_text = f"(未找到{label}, 识别到 {[r.text for r in results]}, 点卡{col + 1})"
 
         cx, cy = centers[col]
         box: RectType = (cx - 1, cy - 1, 2, 2)
