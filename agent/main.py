@@ -12,6 +12,7 @@ import maze_reco
 import maze_action
 import equip
 import sim_battle
+import mainstory
 import global_patch
 
 

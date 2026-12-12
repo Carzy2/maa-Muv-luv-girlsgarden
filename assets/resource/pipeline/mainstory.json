@@ -1,0 +1,479 @@
+{
+    "主线推关": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "ensure_window",
+        "custom_action_param": {
+            "window_regex": "MUV-LUV GIRLS GARDEN|ガールズガーデン",
+            "size": [
+                1280,
+                720
+            ]
+        },
+        "next": [
+            "主线自动推关"
+        ]
+    },
+    "主线自动推关": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "main_story",
+        "custom_action_param": {
+            "play_story_flag": "剧情开关",
+            "nodes": {
+                "main_card": "主线关卡卡片",
+                "chapter_title": "主线章节标题",
+                "start_level": "主线开始关卡",
+                "play_story": "主线播放剧情",
+                "sortie_page": "主线关卡准备",
+                "sortie": "主线出击",
+                "back_home": "主线返回主页",
+                "next": "主线下一步",
+                "confirm": "主线弹窗确认",
+                "home_nav": "主线主页导航",
+                "battle_skip": "主线战斗跳过",
+                "defeat": "主线战败",
+                "voice_none": "剧情无语音",
+                "expand": "剧情展开按钮",
+                "toolbar": "剧情工具栏",
+                "skip_on": "剧情快进已开",
+                "skip_off": "剧情快进未开",
+                "story_option": "剧情选项",
+                "reward": "剧情奖励",
+                "story_continue": "剧情点击继续",
+                "battle_skip_text": "主线战斗跳过文字",
+                "battle_skip2": "主线战斗跳过2",
+                "diff_normal": "难度普通图标",
+                "diff_elite": "难度精英图标",
+                "diff_button": "修改难度按钮",
+                "flash_sale": "主线抢购弹窗",
+                "skip_blue": "剧情快进蓝"
+            },
+            "level_tab": [
+                762,
+                685
+            ],
+            "battle_timeout": 300,
+            "story_timeout": 300,
+            "max_battles": 99,
+            "elite_flag": "精英开关"
+        }
+    },
+    "剧情开关": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+    "主线关卡卡片": {
+        "recognition": "OCR",
+        "expected": [
+            "主线关卡"
+        ],
+        "roi": [
+            740,
+            250,
+            300,
+            90
+        ],
+        "threshold": 0.5
+    },
+    "主线章节标题": {
+        "recognition": "OCR",
+        "expected": [
+            "主线关卡"
+        ],
+        "roi": [
+            55,
+            0,
+            300,
+            70
+        ],
+        "threshold": 0.5
+    },
+    "主线开始关卡": {
+        "recognition": "OCR",
+        "expected": [
+            "开始关卡"
+        ],
+        "roi": [
+            1020,
+            620,
+            260,
+            100
+        ],
+        "threshold": 0.5
+    },
+    "主线播放剧情": {
+        "recognition": "OCR",
+        "expected": [
+            "播放剧情"
+        ],
+        "roi": [
+            1020,
+            620,
+            260,
+            100
+        ],
+        "threshold": 0.5
+    },
+    "主线关卡准备": {
+        "recognition": "OCR",
+        "expected": [
+            "关卡准备"
+        ],
+        "roi": [
+            55,
+            0,
+            300,
+            70
+        ],
+        "threshold": 0.5
+    },
+    "主线出击": {
+        "recognition": "OCR",
+        "expected": [
+            "出击"
+        ],
+        "roi": [
+            1000,
+            620,
+            280,
+            100
+        ],
+        "threshold": 0.5
+    },
+    "主线返回主页": {
+        "recognition": "OCR",
+        "expected": [
+            "返回主页"
+        ],
+        "roi": [
+            0,
+            620,
+            320,
+            100
+        ],
+        "threshold": 0.5
+    },
+    "主线下一步": {
+        "recognition": "OCR",
+        "expected": [
+            "下一步"
+        ],
+        "roi": [
+            980,
+            580,
+            300,
+            140
+        ],
+        "threshold": 0.5
+    },
+    "主线弹窗确认": {
+        "recognition": "OCR",
+        "expected": [
+            "确认",
+            "确定",
+            "领取"
+        ],
+        "roi": [
+            340,
+            240,
+            600,
+            400
+        ],
+        "threshold": 0.5
+    },
+    "主线主页导航": {
+        "recognition": "OCR",
+        "expected": [
+            "商店",
+            "招募"
+        ],
+        "roi": [
+            1030,
+            640,
+            250,
+            80
+        ],
+        "threshold": 0.5
+    },
+    "主线战斗跳过": {
+        "recognition": "TemplateMatch",
+        "template": "skip.png",
+        "roi": [
+            1000,
+            0,
+            280,
+            130
+        ],
+        "method": 5,
+        "threshold": 0.75
+    },
+    "主线战败": {
+        "recognition": "TemplateMatch",
+        "template": "defeat.png",
+        "roi": [
+            100,
+            0,
+            1080,
+            210
+        ],
+        "method": 5,
+        "threshold": 0.8
+    },
+    "剧情无语音": {
+        "recognition": "OCR",
+        "expected": [
+            "无语音"
+        ],
+        "roi": [
+            0,
+            460,
+            1280,
+            180
+        ],
+        "threshold": 0.5
+    },
+    "剧情展开按钮": {
+        "recognition": "TemplateMatch",
+        "template": "story_expand_arrow.png",
+        "green_mask": true,
+        "roi": [
+            700,
+            0,
+            580,
+            240
+        ],
+        "method": 5,
+        "threshold": 0.85
+    },
+    "剧情工具栏": {
+        "recognition": "TemplateMatch",
+        "template": "story_toolbar.png",
+        "roi": [
+            760,
+            0,
+            520,
+            110
+        ],
+        "method": 5,
+        "threshold": 0.85
+    },
+    "剧情快进已开": {
+        "recognition": "ColorMatch",
+        "method": 4,
+        "lower": [
+            220,
+            30,
+            100
+        ],
+        "upper": [
+            255,
+            110,
+            200
+        ],
+        "roi": [
+            790,
+            0,
+            90,
+            95
+        ],
+        "connected": true,
+        "count": 150,
+        "order_by": "Area",
+        "index": 0
+    },
+    "剧情快进未开": {
+        "recognition": "ColorMatch",
+        "method": 40,
+        "lower": [
+            90,
+            120,
+            150
+        ],
+        "upper": [
+            110,
+            255,
+            255
+        ],
+        "roi": [
+            790,
+            0,
+            90,
+            95
+        ],
+        "connected": true,
+        "count": 200,
+        "order_by": "Area",
+        "index": 0
+    },
+    "剧情选项": {
+        "recognition": "ColorMatch",
+        "method": 4,
+        "lower": [
+            185,
+            80,
+            135
+        ],
+        "upper": [
+            255,
+            150,
+            205
+        ],
+        "roi": [
+            600,
+            120,
+            680,
+            500
+        ],
+        "connected": true,
+        "count": 3000,
+        "order_by": "Vertical",
+        "index": 0
+    },
+    "剧情奖励": {
+        "recognition": "OCR",
+        "expected": [
+            "OK"
+        ],
+        "roi": [
+            450,
+            590,
+            420,
+            110
+        ],
+        "threshold": 0.5
+    },
+    "剧情点击继续": {
+        "recognition": "OCR",
+        "expected": [
+            "点击屏幕继续"
+        ],
+        "roi": [
+            820,
+            560,
+            460,
+            160
+        ],
+        "threshold": 0.5
+    },
+    "主线战斗跳过文字": {
+        "recognition": "OCR",
+        "expected": [
+            "SKIP",
+            "跳过"
+        ],
+        "roi": [
+            0,
+            0,
+            1280,
+            720
+        ],
+        "threshold": 0.5
+    },
+    "主线战斗跳过2": {
+        "recognition": "TemplateMatch",
+        "template": "skip_2_text.png",
+        "green_mask": true,
+        "roi": [
+            0,
+            0,
+            1280,
+            720
+        ],
+        "method": 5,
+        "threshold": 0.8
+    },
+    "精英开关": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+    "难度普通图标": {
+        "recognition": "ColorMatch",
+        "method": 4,
+        "lower": [
+            0,
+            120,
+            200
+        ],
+        "upper": [
+            120,
+            200,
+            255
+        ],
+        "roi": [
+            1195,
+            525,
+            90,
+            65
+        ],
+        "connected": true,
+        "count": 300,
+        "order_by": "Area",
+        "index": 0
+    },
+    "难度精英图标": {
+        "recognition": "ColorMatch",
+        "method": 4,
+        "lower": [
+            210,
+            30,
+            110
+        ],
+        "upper": [
+            255,
+            120,
+            200
+        ],
+        "roi": [
+            1195,
+            525,
+            90,
+            65
+        ],
+        "connected": true,
+        "count": 300,
+        "order_by": "Area",
+        "index": 0
+    },
+    "修改难度按钮": {
+        "recognition": "OCR",
+        "expected": [
+            "修改难度"
+        ],
+        "roi": [
+            1080,
+            470,
+            220,
+            90
+        ],
+        "threshold": 0.5
+    },
+    "主线抢购弹窗": {
+        "recognition": "OCR",
+        "expected": [
+            "限时抢购"
+        ],
+        "roi": [
+            480,
+            150,
+            320,
+            60
+        ],
+        "threshold": 0.5
+    },
+    "剧情快进蓝": {
+        "recognition": "TemplateMatch",
+        "template": "story_skip_blue.png",
+        "green_mask": true,
+        "roi": [
+            790,
+            0,
+            90,
+            120
+        ],
+        "method": 5,
+        "threshold": 0.8
+    }
+}
