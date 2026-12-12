@@ -12,10 +12,11 @@
     "contact": "",
     "license": "MIT",
     "welcome": ["resource/announcement/notice.md",
-                "resource/announcement/v0.2.1.md"
+                "resource/announcement/v0.2.1.md",
+                "resource/announcement/v0.3.0.md"
     ],// 填写项目地址和版本号可实现自动更新
     "github": "https://github.com/Carzy2/maa-Muv-luv-girlsgarden",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "controller": [
         {
             "name": "PC端",
@@ -75,6 +76,19 @@
             "doc": [
                 "停在主界面或关卡页都可以",
                 "可多选类别"
+            ]
+        },
+        {
+            "name": "主线推关",
+            "entry": "主线推关",
+            "option": [
+                "自动播放剧情",
+                "难度"
+            ],
+            "doc": [
+                "停在主界面或主线章节页都可以",
+                "遇到剧情会快进, 并默认选择第一个选项",
+                "如果要打活动剧情请优先调整到活动剧情页面"
             ]
         }
     ],
@@ -247,6 +261,38 @@
                 {
                     "name": "防御",
                     "pipeline_override": {"模拟编队-防御": {"enabled": true}}
+                }
+            ]
+        },
+        "自动播放剧情": {
+            "type": "switch",
+            "label": "自动播放剧情",
+            "description": "关掉后遇到剧情关卡会停下来, 方便自己看剧情",
+            "default_case": "Yes",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {"剧情开关": {"enabled": true}}
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {}
+                }
+            ]
+        },
+        "难度": {
+            "type": "select",
+            "label": "主线难度",
+            "description": "不需要调整到精英页面; 会一直推到失败",
+            "default_case": "普通",
+            "cases": [
+                {
+                    "name": "普通",
+                    "pipeline_override": {"精英开关": {"enabled": false}}
+                },
+                {
+                    "name": "精英",
+                    "pipeline_override": {"精英开关": {"enabled": true}}
                 }
             ]
         }
