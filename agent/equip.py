@@ -11,15 +11,26 @@ custom action 里, 坐标与页面配置由 pipeline 的 custom_action_param 传
 from __future__ import annotations
 
 import time
+import traceback
 
 from maa.agent.agent_server import AgentServer
 from maa.custom_action import CustomAction
 
+import shop
 from common import capture, click_at, click_box, log, ocr_texts, parse_param, read_number, safe_action
 
 last_equiptune = 0.0  # 上次执行调装的时间戳, 防止页面切换慢导致重复触发
 
 DAILY_NODE = "调装-选中每日"
+
+
+@AgentServer.custom_action("daily_shop_config")
+class DailyShopConfig(CustomAction):
+    """桩节点: 只用来通过 get_node_data 把购买清单带给调装动作, 从不真正触发。"""
+
+    @safe_action
+    def run(self, context, argv: CustomAction.RunArg) -> bool:
+        return True
 
 
 @AgentServer.custom_action("equip_tune")
@@ -37,6 +48,13 @@ class EquipTune(CustomAction):
             time.sleep(1.0)
             return True
         last_equiptune = now
+
+        if self._purchase_enabled(context):
+            try:
+                data = context.get_node_data("每日购买配置") or {}
+                shop.run_daily_shop(context, p.get("shop", {}), self._shop_config(data))
+            except Exception:
+                log("每日购买异常, 继续调装:\n" + traceback.format_exc())
 
         shared_subs = p.get("sub_tabs") or []
         for page in p.get("pages", []):
@@ -62,6 +80,29 @@ class EquipTune(CustomAction):
                 self._upgrade_until_broke(context, p, tag, page.get("priority", [1, 2, 3, 4]))
 
         return self._leave(context, p)
+
+    @staticmethod
+    def _shop_config(data):
+        """v6 的 get_node_data 返回解析后的节点结构, 参数在 action.param 里;
+        兼容旧的顶层 custom_action_param 写法。"""
+        if not isinstance(data, dict):
+            return None
+        if "custom_action_param" in data:
+            return data["custom_action_param"]
+        action = data.get("action")
+        if isinstance(action, dict):
+            param = action.get("param")
+            if isinstance(param, dict):
+                return param.get("custom_action_param")
+        return None
+
+    @staticmethod
+    def _purchase_enabled(context) -> bool:
+        try:
+            data = context.get_node_data("每日购买开关")
+        except Exception:
+            return False
+        return bool(data and data.get("enabled"))
 
     def _enter_page(self, context, page) -> bool:
         """点页签并确认「每日」已经不是选中态。

@@ -11,6 +11,8 @@ import window
 import maze_reco
 import maze_action
 import equip
+import shop
+import hotkey
 import sim_battle
 import mainstory
 import global_patch

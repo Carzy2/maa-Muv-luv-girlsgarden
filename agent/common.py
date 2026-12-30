@@ -5,11 +5,36 @@ from __future__ import annotations
 import functools
 import json
 import re
+import threading
 import time
 import traceback
 from datetime import datetime
 
 from maa.context import Context
+
+_stop_lock = threading.Lock()
+_stop_requested = False
+
+
+def request_stop():
+    global _stop_requested
+    with _stop_lock:
+        _stop_requested = True
+
+
+def clear_stop_request():
+    global _stop_requested
+    with _stop_lock:
+        _stop_requested = False
+
+
+def take_stop_request() -> bool:
+    global _stop_requested
+    with _stop_lock:
+        if not _stop_requested:
+            return False
+        _stop_requested = False
+        return True
 
 
 def log(*args):
@@ -60,6 +85,12 @@ def capture(context: Context):
     截图后先过全局补丁 (网络错误 / 开始界面), 处理过就重拍一张再返回。
     延迟导入 global_patch: 它反过来要 import common, 顶层导入会成环。
     """
+    if take_stop_request():
+        log("收到快捷键停止请求, 停止任务")
+        try:
+            context.tasker.post_stop()
+        except Exception:
+            log("发送停止请求失败:\n" + traceback.format_exc())
     image = context.tasker.controller.post_screencap().wait().get()
     from global_patch import handle
 

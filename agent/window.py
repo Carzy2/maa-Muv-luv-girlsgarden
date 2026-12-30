@@ -18,6 +18,7 @@ from maa.agent.agent_server import AgentServer
 from maa.custom_action import CustomAction
 
 from common import log, parse_param, safe_action
+import hotkey
 
 user32 = ctypes.windll.user32
 EnumWindowsProc = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
@@ -142,6 +143,7 @@ def _force_size(hwnd: int, w: int, h: int) -> bool:
 class EnsureWindow(CustomAction):
     @safe_action
     def run(self, context, argv: CustomAction.RunArg) -> bool:
+        hotkey.bind(context)
         param = parse_param(argv.custom_action_param)
         window_regex = param.get("window_regex", ".*")
         size = param.get("size", [1280, 720])
