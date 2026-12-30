@@ -32,11 +32,11 @@ BASE = Path(__file__).parent.parent
 RESOURCE_DIR = BASE / "assets" / "resource"
 
 EXPECT_ACTIONS = {
-    "ensure_window", "start_run", "recover",
+    "ensure_window", "maze_init", "start_run", "recover", "daily_shop_config", "hotkey_config",
     # 调装范围选项就是在这几个注册名之间切换, 少一个 UI 里选到就会静默不干活
     "equip_tune", "equip_tune_combat", "equip_tune_type", "equip_tune_relic", "equip_tune_mine",
 }
-EXPECT_RECOS = {"relic_pick", "route_pick"}
+EXPECT_RECOS = {"relic_pick", "route_pick", "maze_rounds_done", "hotkey_stop"}
 
 PROCS: list[subprocess.Popen] = []
 

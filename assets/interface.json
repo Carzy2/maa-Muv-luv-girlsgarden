@@ -13,10 +13,11 @@
     "license": "MIT",
     "welcome": ["resource/announcement/notice.md",
                 "resource/announcement/v0.2.1.md",
-                "resource/announcement/v0.3.0.md"
+                "resource/announcement/v0.3.0.md",
+                "resource/announcement/v0.4.0.md"
     ],// 填写项目地址和版本号可实现自动更新
     "github": "https://github.com/Carzy2/maa-Muv-luv-girlsgarden",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "controller": [
         {
             "name": "PC端",
@@ -59,7 +60,9 @@
                 "遗物关键字",
                 "路线优先级",
                 "调装范围",
-                "只打一层"
+                "只打一层",
+                "挂机轮数",
+                "每日购买"
             ],
             "doc":[
                 "使用时优先调整到迷宫页面.尽量选择可以随便打过的层数"
@@ -91,6 +94,9 @@
                 "如果要打活动剧情请优先调整到活动剧情页面"
             ]
         }
+    ],
+    "global_option": [
+        "停止快捷键"
     ],
     "option": {
         "遗物关键字": {
@@ -200,6 +206,106 @@
                 {
                     "name": "Yes", "pipeline_override": {"打完一层退出": {"enabled": true}}}
             ]
+        },
+        "挂机轮数": {
+            "type": "input",
+            "label": "挂机轮数",
+            "description": "打几轮迷宫后自动停止；填 最大 / 无限 / 0 表示不限制轮数",
+            "inputs": [
+                {
+                    "name": "max_rounds",
+                    "label": "挂机轮数（最大=不限）",
+                    "default": "最大",
+                    "pipeline_type": "string"
+                }
+            ],
+            "pipeline_override": {
+                "挂机初始化": {
+                    "custom_action_param": {
+                        "max_rounds": "{max_rounds}"
+                    }
+                }
+            }
+        },
+        "每日购买": {
+            "type": "switch",
+            "label": "自动购买技能书/磁盘/单元",
+            "description": "在调装页的「每日」商店自动购买；技能报告每页合计不超过当日上限（I 页 20、II 页 10）。只买 1 种且数量等于当日剩余时用 MAX，买 10 个用 ×10，其余逐个买",
+            "default_case": "No",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "每日购买开关": {"enabled": true}
+                    },
+                    "option": ["每日购买清单"]
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {}
+                }
+            ]
+        },
+        "每日购买清单": {
+            "type": "input",
+            "label": "每日购买清单",
+            "description": "技能报告填写格式：名称=数量，多项用逗号分隔。名称可用：勇猛 / 聪慧 / 害羞 / 可爱 / 逗趣 / 机敏。例如：勇猛=10,聪慧=10。磁盘/单元填数字，0 或留空为不买，最大为买满当日剩余",
+            "inputs": [
+                {
+                    "name": "report1",
+                    "label": "技能报告I（名称=数量，合计≤20，留空不买）",
+                    "default": "",
+                    "pipeline_type": "string"
+                },
+                {
+                    "name": "report2",
+                    "label": "技能报告II（名称=数量，合计≤10，留空不买）",
+                    "default": "",
+                    "pipeline_type": "string"
+                },
+                {
+                    "name": "disk",
+                    "label": "磁盘数量（更新盘，上限 2）",
+                    "default": "2",
+                    "pipeline_type": "string"
+                },
+                {
+                    "name": "unit",
+                    "label": "单元数量（更新单元，上限 1）",
+                    "default": "1",
+                    "pipeline_type": "string"
+                }
+            ],
+            "pipeline_override": {
+                "每日购买配置": {
+                    "custom_action_param": {
+                        "report1": "{report1}",
+                        "report2": "{report2}",
+                        "disk": "{disk}",
+                        "unit": "{unit}"
+                    }
+                }
+            }
+        },
+        "停止快捷键": {
+            "type": "input",
+            "label": "停止任务快捷键（全局）",
+            "description": "全局选项，三个任务共用这一份设置；任务运行时按下该快捷键会停止当前任务。默认 ALT+Q，可改成其他组合（用 + 连接）",
+            "inputs": [
+                {
+                    "name": "stop_hotkey",
+                    "label": "停止快捷键",
+                    "default": "ALT+Q",
+                    "pipeline_type": "string"
+                }
+            ],
+            "pipeline_override": {
+                "停止快捷键配置": {
+                    "custom_action_param": {
+                        "hotkey": "{stop_hotkey}"
+                    }
+                }
+            }
         },
         "模拟战斗类别": {
             "type": "checkbox",

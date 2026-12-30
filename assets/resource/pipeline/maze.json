@@ -11,6 +11,17 @@
             ]
         },
         "next": [
+            "挂机初始化"
+        ]
+    },
+    "挂机初始化": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "maze_init",
+        "custom_action_param": {
+            "max_rounds": 0
+        },
+        "next": [
             "挂机检查"
         ]
     },
@@ -21,12 +32,14 @@
         "timeout": 1200000,
         "next": [
             "全局补丁",
+            "快捷键停止",
             "抢购弹窗",
             "调装页",
             "结算点确认",
             "通用确认弹窗",
             "人物选择页",
             "商店页",
+            "轮数已达上限",
             "迷宫主界面",
             "关卡准备",
             "战斗跳过",
@@ -63,6 +76,16 @@
         "target": [1247, 42],
         "post_delay": 1200,
         "next": ["挂机检查"]
+    },
+    "快捷键停止": {
+        "recognition": "Custom",
+        "custom_recognition": "hotkey_stop",
+        "action": "StopTask"
+    },
+    "轮数已达上限": {
+        "recognition": "Custom",
+        "custom_recognition": "maze_rounds_done",
+        "action": "StopTask"
     },
     "迷宫主界面": {
         "recognition": "TemplateMatch",
@@ -440,11 +463,50 @@
                         55
                     ]
                 }
+            },
+            "shop": {
+                "daily_tab": [81, 232],
+                "tabs": {
+                    "report1": {"pos": [224, 123], "rect": [175, 103, 142, 40]},
+                    "report2": {"pos": [420, 123], "rect": [326, 103, 180, 40]},
+                    "disk": {"pos": [583, 123], "rect": [524, 103, 117, 40]},
+                    "unit": {"pos": [710, 123], "rect": [651, 103, 118, 40]}
+                },
+                "count_roi": [160, 578, 350, 38],
+                "mult_roi": [1140, 104, 100, 44],
+                "mult_click": [1192, 132],
+                "columns": [593, 1113],
+                "rows": [217, 349, 481],
+                "disk_item": "更新盘",
+                "unit_item": "更新单元",
+                "currency_roi": [1120, 40, 150, 40],
+                "costs": {
+                    "report1": 20,
+                    "report2": 30,
+                    "disk": 40,
+                    "unit": 50
+                }
             }
         },
         "next": [
             "挂机检查"
         ]
+    },
+    "每日购买开关": {
+        "enabled": false,
+        "recognition": "DirectHit",
+        "action": "DoNothing"
+    },
+    "每日购买配置": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "daily_shop_config",
+        "custom_action_param": {
+            "report1": "",
+            "report2": "",
+            "disk": "2",
+            "unit": "1"
+        }
     },
     "调装-选中每日": {
         "recognition": "TemplateMatch",
@@ -578,17 +640,7 @@
                         380,
                         320
                     ],
-                    "wait": 1.5
-                },
-                {
-                    "text": "普通区域",
-                    "roi": [
-                        250,
-                        450,
-                        420,
-                        220
-                    ],
-                    "wait": 1.5
+                    "wait": 4.0
                 }
             ]
         },

@@ -2,16 +2,53 @@
 """迷宫主界面的"探索准备"点击, 以及跑到外面页面时的回正。"""
 from __future__ import annotations
 
+import re
 import time
 
 from maa.agent.agent_server import AgentServer
 from maa.custom_action import CustomAction
+from maa.custom_recognition import CustomRecognition
 
 import maze_reco
-from common import capture, click_box, click_text, log, parse_param, safe_action
+from common import capture, click_box, click_text, log, parse_param, safe_action, safe_reco
 
 last_runstart = 0.0  # 上次点"探索准备"的时间戳, 回正靠它判断是不是还在加载
 last_recover = 0.0  # 上次回正的时间戳, 等页面加载完再允许下一次
+rounds_started = 0  # 本次任务已开始的轮数
+max_rounds = 0  # 0 = 不限轮数
+_rounds_logged = False
+
+
+def parse_max_rounds(raw) -> int:
+    if isinstance(raw, bool):
+        return 0
+    if isinstance(raw, (int, float)):
+        return max(0, int(raw))
+    text = str(raw or "").strip()
+    if not text:
+        return 0
+    if any(w in text for w in ("最大", "无限", "不限", "max", "MAX", "Max")):
+        return 0
+    m = re.search(r"\d+", text)
+    return int(m.group()) if m else 0
+
+
+def reset_task(max_rounds_raw=0) -> None:
+    global rounds_started, max_rounds, _rounds_logged
+    rounds_started = 0
+    max_rounds = parse_max_rounds(max_rounds_raw)
+    _rounds_logged = False
+
+
+@AgentServer.custom_action("maze_init")
+class MazeInit(CustomAction):
+    @safe_action
+    def run(self, context, argv: CustomAction.RunArg) -> bool:
+        param = parse_param(argv.custom_action_param)
+        reset_task(param.get("max_rounds", 0))
+        limit = "不限" if max_rounds <= 0 else f"{max_rounds} 轮"
+        log(f"迷宫挂机初始化: 挂机轮数 {limit}")
+        return True
 
 
 @AgentServer.custom_action("start_run")
@@ -25,14 +62,21 @@ class StartRun(CustomAction):
 
     @safe_action
     def run(self, context, argv: CustomAction.RunArg) -> bool:
-        global last_runstart
+        global last_runstart, rounds_started
+
+        if max_rounds > 0 and rounds_started >= max_rounds:
+            log(f"已达到挂机轮数上限 {max_rounds}, 停止任务")
+            context.tasker.post_stop()
+            return False
+        rounds_started += 1
+        round_text = f"第 {rounds_started}" + (f"/{max_rounds}" if max_rounds > 0 else "") + " 轮"
 
         maze_reco.reset_round()
         box = argv.box
         for attempt in range(1, 4):
             last_runstart = time.time()
             click_box(context, box)
-            log(f"新一轮迷宫开始, 遗物选择计数已重置 (第{attempt}次点探索准备)")
+            log(f"新一轮迷宫开始 ({round_text}), 遗物选择计数已重置 (第{attempt}次点探索准备)")
             if not self._still_on_start(context, 8.0):
                 return True
             box = self._start_box(context) or box  # 还在开始页, 用新坐标再点一次
@@ -56,6 +100,26 @@ class StartRun(CustomAction):
             if context.tasker.stopping or not cls._start_box(context):
                 return False
         return True
+
+
+@AgentServer.custom_recognition("maze_rounds_done")
+class RoundsDone(CustomRecognition):
+    """只在迷宫开始页命中: 已开始的轮数达到上限时让状态机 StopTask。"""
+
+    @safe_reco
+    def analyze(self, context, argv: CustomRecognition.AnalyzeArg):
+        global _rounds_logged
+        if context.tasker.stopping:
+            return None
+        if max_rounds <= 0 or rounds_started < max_rounds:
+            return None
+        detail = context.run_recognition("迷宫主界面", argv.image)
+        if not detail or not detail.hit:
+            return None
+        if not _rounds_logged:
+            log(f"已完成挂机轮数 {rounds_started} (上限 {max_rounds}), 结束任务")
+            _rounds_logged = True
+        return CustomRecognition.AnalyzeResult(box=(1, 1, 1, 1), detail=f"{rounds_started}/{max_rounds}")
 
 
 @AgentServer.custom_action("recover")

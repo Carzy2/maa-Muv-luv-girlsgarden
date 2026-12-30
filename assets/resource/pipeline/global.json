@@ -16,5 +16,13 @@
         "expected": ["MUV-LUV", "少女庭园", "少女庭園"],
         "roi": [110, 0, 360, 140],
         "threshold": 0.5
+    },
+    "停止快捷键配置": {
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "hotkey_config",
+        "custom_action_param": {
+            "hotkey": "ALT+Q"
+        }
     }
 }
